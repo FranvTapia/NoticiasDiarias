@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>El diario de hoy</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a class="nombre" href="./">El diario de hoy</a>
+  <p id="fecha"></p>
+</header>
+<nav aria-label="Ediciones">
+  <a id="anterior" hidden>Anterior</a>
+  <button id="todo" type="button" aria-pressed="false">Abrir todo</button>
+  <a id="siguiente" hidden>Siguiente</a>
+</nav>
+<main id="edicion" aria-live="polite"><p>Cargando la edición…</p></main>
+<section id="archivo" hidden>
+  <h2>Ediciones anteriores</h2>
+  <ol id="lista"></ol>
+</section>
+<script src="lib/marked.js"></script>
+<script src="lib/purify.js"></script>
+<script src="diario.js"></script>
+</body>
+</html>
