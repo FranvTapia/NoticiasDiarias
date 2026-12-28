@@ -28,13 +28,11 @@ function armarIndice(main) {
   main.querySelectorAll('details').forEach(d => {
     const li = document.createElement('li');
     li.append(enlace(d, d.querySelector('summary strong').textContent, true));
-    d.querySelectorAll(d.querySelector('h4') ? 'h4' : 'h3').forEach(h => {
-      if (h.textContent.trim() !== 'En breve') li.append(enlace(h, h.textContent));
-    });
+    d.querySelectorAll('h3.sub').forEach(h => li.append(enlace(h, h.textContent)));
     lista.append(li);
   });
   const titulo = document.createElement('h2');
-  titulo.textContent = 'En esta edición';
+  titulo.textContent = 'Secciones';
   $('indice').replaceChildren(titulo, lista);
 }
 async function iniciar() {
