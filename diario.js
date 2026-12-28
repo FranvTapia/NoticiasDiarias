@@ -12,6 +12,31 @@ function enlazar(id, ed) {
   $(id).hidden = !ed;
   if (ed) $(id).href = '?e=' + ed.fecha;
 }
+// Índice lateral (solo visible en pantallas anchas). Al elegir algo, abre su sección.
+function armarIndice(main) {
+  const lista = document.createElement('ol');
+  let n = 0;
+  const enlace = (destino, texto, seccion) => {
+    destino.id = 'n' + (++n);
+    const a = document.createElement('a');
+    a.href = '#' + destino.id;
+    a.textContent = texto;
+    if (seccion) a.className = 'seccion';
+    a.onclick = () => { const d = destino.closest('details'); if (d) d.open = true; };
+    return a;
+  };
+  main.querySelectorAll('details').forEach(d => {
+    const li = document.createElement('li');
+    li.append(enlace(d, d.querySelector('summary strong').textContent, true));
+    d.querySelectorAll(d.querySelector('h4') ? 'h4' : 'h3').forEach(h => {
+      if (h.textContent.trim() !== 'En breve') li.append(enlace(h, h.textContent));
+    });
+    lista.append(li);
+  });
+  const titulo = document.createElement('h2');
+  titulo.textContent = 'En esta edición';
+  $('indice').replaceChildren(titulo, lista);
+}
 async function iniciar() {
   const eds = (await leer('ediciones.json', 'json')).sort((a, b) => b.fecha.localeCompare(a.fecha));
   const pedida = new URLSearchParams(location.search).get('e');
@@ -23,14 +48,13 @@ async function iniciar() {
   main.innerHTML = DOMPurify.sanitize(marked.parse(md));
   // La cabecera del sitio ya muestra el título y la fecha.
   const h1 = main.querySelector('h1');
-  let datos = '';
   if (h1) {
     const p = h1.nextElementSibling;
-    if (p && p.tagName === 'P') { datos = (p.textContent.match(/Lectura:.*$/) || [''])[0]; p.remove(); }
+    if (p && p.tagName === 'P') p.remove();
     h1.remove();
   }
   main.querySelectorAll('hr').forEach(n => n.remove());
-  $('fecha').textContent = larga(ed.fecha) + (datos ? '. ' + datos : '');
+  $('fecha').textContent = larga(ed.fecha);
   document.title = 'El diario de hoy, ' + larga(ed.fecha).toLowerCase();
   main.querySelectorAll('details').forEach(d => {
     if (d.querySelector('h4')) d.querySelectorAll('h3').forEach(h => h.classList.add('sub'));
@@ -40,6 +64,7 @@ async function iniciar() {
   }));
   main.querySelectorAll('p').forEach(p => { if (/^Fuentes?:/.test(p.textContent.trim())) p.classList.add('fuentes'); });
   main.querySelectorAll('a').forEach(a => { a.rel = 'noopener'; });
+  armarIndice(main);
   enlazar('siguiente', eds[i - 1]);
   enlazar('anterior', eds[i + 1]);
   const todo = $('todo');

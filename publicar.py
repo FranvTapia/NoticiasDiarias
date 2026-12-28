@@ -10,7 +10,10 @@ if len(sys.argv) != 3:
 fecha, titular = sys.argv[1], sys.argv[2].strip()
 datetime.date.fromisoformat(fecha)
 raiz = pathlib.Path(__file__).resolve().parent
-md = (raiz / 'ediciones' / f'{fecha}.md').read_text(encoding='utf-8')
+archivo = raiz / 'ediciones' / f'{fecha}.md'
+md = archivo.read_text(encoding='utf-8')
+# El tiempo de lectura no se muestra: se quita si viene en la línea de la fecha.
+md = re.sub(r' · Lectura:[^\n]*', '', md, count=1)
 
 fallas = []
 if not titular:
@@ -28,6 +31,7 @@ if not re.search(r'\]\(https?://', md):
 if fallas:
     sys.exit('No se registró la edición: ' + '; '.join(fallas))
 
+archivo.write_text(md, encoding='utf-8')
 indice = raiz / 'ediciones.json'
 eds = [e for e in json.loads(indice.read_text(encoding='utf-8')) if e['fecha'] != fecha]
 eds.append({'fecha': fecha, 'titular': titular})
