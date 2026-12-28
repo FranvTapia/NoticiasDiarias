@@ -5,6 +5,8 @@ Uso: python3 publicar.py AAAA-MM-DD "Titular breve de la edición"
 """
 import datetime, json, pathlib, re, sys
 
+ORDEN = ['Chile', 'Internacional', 'Inteligencia artificial', 'Salud', 'Sustancias']
+
 if len(sys.argv) != 3:
     sys.exit(__doc__)
 fecha, titular = sys.argv[1], sys.argv[2].strip()
@@ -26,6 +28,8 @@ if not md.count('<details') == md.count('</details>') == 5:
     fallas.append('debe tener 5 secciones <details> bien cerradas')
 if re.search(r'</summary>\n(?!\n)|[^\n]\n</details>', md):
     fallas.append('falta una línea en blanco tras </summary> o antes de </details>')
+if re.findall(r'<summary><strong>(.*?)</strong>', md) != ORDEN:
+    fallas.append('las secciones deben ser, en este orden: ' + ', '.join(ORDEN))
 if not re.search(r'\]\(https?://', md):
     fallas.append('no hay fuentes enlazadas')
 if fallas:
